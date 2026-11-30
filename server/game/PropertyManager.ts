@@ -51,19 +51,32 @@ export const PropertyManager = (io: Server, socket: Socket) => {
       });
     }
 
+    if (
+      targetPlayer.hand[cardIndex].type === "property" &&
+      targetPlayer.hand[cardIndex].isWildcard
+    ) {
+      targetPlayer.properties[targetPlayerProperties].push(targetPlayer.hand[cardIndex]);
+      targetPlayer.hand.splice(cardIndex, 1);
+    }
+
+    // Primary color
     const propertyPrimaryColorFromHand = targetPlayer.hand[cardIndex].color;
+    // Secondary color
     const propertySecondaryColorFromHand = targetPlayer.hand[cardIndex].secondaryColor;
+    // Primary color from hand to find same primary property color
     const propertyPrimaryColorFromProperties = targetPlayer.properties.find((p) =>
       p.some((c) => c.color === propertyPrimaryColorFromHand),
     );
+    // Secondary color from hand to find same secondary property color
     const propertySecondaryColorFromProperties = targetPlayer.properties.find((p) =>
       p.some((c) => c.secondaryColor === propertySecondaryColorFromHand),
     );
-
+    // Check if primary or secondary is match from hand to player properties
     if (propertyPrimaryColorFromProperties || propertySecondaryColorFromProperties) {
+      // Checks if the card has no secondary colors, return
       if (propertySecondaryColorFromProperties === undefined || null) {
         return;
-      } else if (propertyPrimaryColorFromProperties) {
+      } else if (propertyPrimaryColorFromProperties || propertySecondaryColorFromProperties) {
         targetPlayer.properties[targetPlayerProperties].push(targetPlayer.hand[cardIndex]);
         targetPlayer.hand.splice(cardIndex, 1);
       }

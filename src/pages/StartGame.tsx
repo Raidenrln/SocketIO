@@ -141,15 +141,26 @@ const StartGame = () => {
           {/* Local Player Properties */}
           <div className="flex h-full p-2 flex-1 border border-white items-center">
             <button className="flex gap-2  h-full p-2 rounded-sm ">
-              {localPlayerProperties?.flat()?.map((c) => {
-                if (c.type !== "property") return;
+              {localPlayerProperties?.map((propertySet, setIndex) => (
+                <div key={setIndex} className="relative flex flex-col">
+                  {propertySet.map((card, cardIndex) => {
+                    if (card.type !== "property") return null;
 
-                return (
-                  <div className="z-10">
-                    <PropertyCardTable card={c} />
-                  </div>
-                );
-              })}
+                    return (
+                      <div
+                        key={card.id}
+                        className="relative"
+                        style={{
+                          marginTop: cardIndex === 0 ? 0 : -150,
+                          zIndex: cardIndex,
+                        }}
+                      >
+                        <PropertyCardTable card={card} />
+                      </div>
+                    );
+                  })}
+                </div>
+              ))}
             </button>
             <button className="bg-(--btn-bg-color) px-3 py-1 h-fit rounded-sm">
               <span className="text-white text-caption">New set</span>

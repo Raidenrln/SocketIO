@@ -1,23 +1,37 @@
-import type { CSSProperties } from "react";
-import { propertyConfig, type PropertyColor } from "../../constants/propertyConfig";
+import { useState, type CSSProperties } from "react";
+import { propertyConfig } from "../../constants/propertyConfig";
 import type { Card } from "../../models/cardModel";
+import { RefreshCcwDot } from "lucide-react";
 
 type PropertyCardModel = {
   card: Card;
 };
 
 const PropertyCard = ({ card }: PropertyCardModel) => {
+  const [showSecondary, setShowSecondary] = useState(false);
+
   if (card.type !== "property") return;
-  const colors = card.color ? propertyConfig[card.color].hex : "#ffffff";
-  const colorx: PropertyColor | undefined = card.color;
-  const rentPrice = colorx ? propertyConfig[colorx].rentPrice : [];
+  const primaryColor = card.color;
+  const secondaryColor = card.secondaryColor;
+
+  const primaryHex = primaryColor ? propertyConfig[primaryColor].hex : "#ffffff";
+
+  const secondaryHex = secondaryColor ? propertyConfig[secondaryColor].hex : "#ffffff";
+
+  const primaryRent = primaryColor ? propertyConfig[primaryColor].rentPrice : [];
+
+  const secondaryRent = secondaryColor ? propertyConfig[secondaryColor].rentPrice : [];
+
   const backgroundColor: CSSProperties = card.isWildcard
     ? {
         background: `linear-gradient(135deg, #FF0000 ,#FF7F00 ,#FFFF00 ,#00FF00 ,#0000FF ,#4B0082 ,#9400D3)`,
       }
-    : {
-        backgroundColor: colors,
-      };
+    : card.secondaryColor
+      ? { background: `linear-gradient(150deg, ${primaryHex} 49.5%, ${secondaryHex} 50.5%)` }
+      : {
+          backgroundColor: primaryHex,
+        };
+
   return (
     <div key={card.id} className={`w-full min-w-32 max-w-32 h-45 bg-white rounded-sm`}>
       <div className="p-2 h-full">
@@ -30,29 +44,56 @@ const PropertyCard = ({ card }: PropertyCardModel) => {
               {card.name}
             </p>
           </div>
-          <div className="flex flex-col gap-1 px-2">
+          <div className="flex flex-col gap-1 px-2 relative">
             <div className="flex justify-between">
               <span className="text-[10px]">No.</span>
               <span className="text-[10px]">Rent</span>
             </div>
-            <div className="flex flex-col gap-1">
-              {rentPrice.map((price, i) => (
-                <div key={i} className="flex items-center justify-between">
-                  <div className="flex gap-0.5">
-                    {Array.from({ length: i + 1 }, (_, j) => (
-                      <div
-                        key={j}
-                        className="w-2 h-3 rounded-xs"
-                        style={{ backgroundColor: colors }}
-                      />
+            <div className="flex">
+              <div className="w-full flex flex-col gap-1">
+                {showSecondary
+                  ? secondaryRent.map((price, i) => (
+                      <div key={i} className="flex items-center justify-between">
+                        <div className="flex gap-0.5">
+                          {Array.from({ length: i + 1 }, (_, j) => (
+                            <div
+                              key={j}
+                              className="w-2 h-3 rounded-xs"
+                              style={{ backgroundColor: secondaryHex }}
+                            />
+                          ))}
+                        </div>
+                        <div className="flex items-center justify-between w-5">
+                          <span className="text-[10px] text-center font-semibold">₱{price}M</span>
+                        </div>
+                      </div>
+                    ))
+                  : primaryRent.map((price, i) => (
+                      <div key={i} className="flex items-center justify-between">
+                        <div className="flex gap-0.5">
+                          {Array.from({ length: i + 1 }, (_, j) => (
+                            <div
+                              key={j}
+                              className="w-2 h-3 rounded-xs"
+                              style={{ backgroundColor: primaryHex }}
+                            />
+                          ))}
+                        </div>
+                        <div className="flex items-center justify-between w-5">
+                          <span className="text-[10px] text-center font-semibold">₱{price}M</span>
+                        </div>
+                      </div>
                     ))}
-                  </div>
-                  <div className="flex items-center justify-between w-5">
-                    <span className="text-[10px] text-center font-semibold">₱{price}M</span>
-                  </div>
-                </div>
-              ))}
+              </div>
             </div>
+            {secondaryColor && (
+              <div
+                className="absolute left-1/2 -translate-x-1/2 cursor-pointer transition-transform duration-200 hover:scale-110"
+                onClick={() => setShowSecondary((prev) => !prev)}
+              >
+                <RefreshCcwDot size={16} />
+              </div>
+            )}
           </div>
         </div>
       </div>

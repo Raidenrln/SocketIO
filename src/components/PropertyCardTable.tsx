@@ -10,20 +10,43 @@ interface PropertyCardTable {
 const PropertyCardTable = ({ card }: PropertyCardTable) => {
   const { selectedCard } = useSelectedCard();
   const { handlePlacingExistProperty } = useGame();
-  if (card.type !== "property") return;
 
-  const isMatch = selectedCard?.isWildcard
-    ? true
-    : card.color === selectedCard?.color ||
-      card.color === selectedCard?.secondaryColor ||
-      (card.secondaryColor !== undefined && card.secondaryColor === selectedCard?.secondaryColor);
+  if (card.type !== "property") return null;
+
+  const isSelectedWildcard = selectedCard?.isWildcard === true;
+
+  const isPrimaryColorMatch = card.color === selectedCard?.color;
+
+  const isSecondaryColorMatch = card.color === selectedCard?.secondaryColor;
+
+  const isSelectedSecondaryMatch =
+    card.secondaryColor !== undefined && card.secondaryColor === selectedCard?.color;
+
+  const isSelectedSecondaryColorMatch =
+    card.secondaryColor !== undefined && card.secondaryColor === selectedCard?.secondaryColor;
+
+  const isMatch =
+    isSelectedWildcard ||
+    isPrimaryColorMatch ||
+    isSecondaryColorMatch ||
+    isSelectedSecondaryMatch ||
+    isSelectedSecondaryColorMatch;
+
+  const canPlace =
+    selectedCard !== null &&
+    selectedCard !== undefined &&
+    (isMatch || (selectedCard.type === "property" && card.isWildcard));
 
   return (
     <div
-      className={`${(selectedCard && isMatch) || (selectedCard && selectedCard.type === "property" && card.isWildcard) ? "z-10 -translate-y-1 scale-105 " : ""}`}
+      className={`
+        transition-all duration-200
+        ${canPlace ? "z-10 -translate-y-1 scale-105 cursor-pointer" : ""}
+      `}
       onClick={() => {
-        console.log("color: ", isMatch);
-        handlePlacingExistProperty(card.id, selectedCard!.id, "existProperty");
+        if (!canPlace || !selectedCard) return;
+
+        handlePlacingExistProperty(card.id, selectedCard.id, "existProperty");
       }}
     >
       <CardRenderer card={card} />
