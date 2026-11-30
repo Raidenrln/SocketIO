@@ -17,7 +17,7 @@ const StartGame = () => {
   const players = room?.players ?? [];
 
   const localPlayer = players.find((p) => p.id === socket.id);
-  const localPlayerProperties = localPlayer?.properties.flat();
+  const localPlayerProperties = localPlayer?.properties;
   const localPlayerBank = localPlayer?.bank;
   const opponents = players.filter((p) => p.id !== socket.id);
 
@@ -26,11 +26,12 @@ const StartGame = () => {
   const opponentBank = opponentProperty.bank;
 
   const comparingColorProperties = localPlayerProperties?.find((p) =>
-    p.isWildcard
-      ? p.color === selectedCard?.color || p.secondaryColor === selectedCard?.color
-      : p.color === selectedCard?.color ||
-        (selectedCard?.isWildcard &&
-          (selectedCard.color === p.color || selectedCard.secondaryColor === p.color)),
+    p.some((c) =>
+      c.isWildcard
+        ? true
+        : c.color === selectedCard?.color ||
+          (c?.secondaryColor !== undefined && c.secondaryColor === selectedCard?.secondaryColor),
+    ),
   );
 
   console.log("Is there match?:", comparingColorProperties);
@@ -87,6 +88,7 @@ const StartGame = () => {
             {opponentProperty ? (
               <div className="flex gap-2 h-full w-full ">
                 {opponentProperty.properties
+                  .flat()
                   .filter((c) => c.type === "property")
                   .map((c) => (
                     <PropertyCard key={c.id} card={c} />
@@ -139,7 +141,7 @@ const StartGame = () => {
           {/* Local Player Properties */}
           <div className="flex h-full p-2 flex-1 border border-white items-center">
             <button className="flex gap-2  h-full p-2 rounded-sm ">
-              {localPlayerProperties?.map((c) => {
+              {localPlayerProperties?.flat()?.map((c) => {
                 if (c.type !== "property") return;
 
                 return (

@@ -12,28 +12,17 @@ const PropertyCardTable = ({ card }: PropertyCardTable) => {
   const { handlePlacingExistProperty } = useGame();
   if (card.type !== "property") return;
 
-  let isMatch = card.isWildcard
-    ? card.color === selectedCard?.color ||
+  const isMatch = selectedCard?.isWildcard
+    ? true
+    : card.color === selectedCard?.color ||
       card.color === selectedCard?.secondaryColor ||
-      card.secondaryColor === selectedCard?.color ||
-      card.secondaryColor === selectedCard?.secondaryColor
-    : card.color === selectedCard?.color;
-
-  // console.log("Selected: ", selectedCard);
-
-  if (!selectedCard || selectedCard.type !== "property") {
-    isMatch = false;
-  }
-
-  if (selectedCard?.value === 0) {
-    isMatch = true;
-  }
+      (card.secondaryColor !== undefined && card.secondaryColor === selectedCard?.secondaryColor);
 
   return (
     <div
-      className={`${isMatch ? "z-10 -translate-y-1 scale-105 " : ""}`}
+      className={`${(selectedCard && isMatch) || (selectedCard && selectedCard.type === "property" && card.isWildcard) ? "z-10 -translate-y-1 scale-105 " : ""}`}
       onClick={() => {
-        console.log("ASDSA");
+        console.log("color: ", isMatch);
         handlePlacingExistProperty(card.id, selectedCard!.id, "existProperty");
       }}
     >

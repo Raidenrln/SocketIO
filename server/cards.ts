@@ -237,7 +237,7 @@ export const cards: Card[] = [
     type: "property",
     value: 2,
     color: "light_green",
-    isWildcard: true,
+    isWildcard: false,
   },
   {
     id: "prop-lgreen-2",
@@ -245,7 +245,7 @@ export const cards: Card[] = [
     type: "property",
     value: 2,
     color: "light_green",
-    isWildcard: true,
+    isWildcard: false,
   },
 
   // ==========================================
@@ -258,7 +258,7 @@ export const cards: Card[] = [
     value: 4,
     color: "blue",
     secondaryColor: "green",
-    isWildcard: true,
+    isWildcard: false,
   },
   {
     id: "wild-green-black-1",
@@ -267,7 +267,7 @@ export const cards: Card[] = [
     value: 4,
     color: "green",
     secondaryColor: "black",
-    isWildcard: true,
+    isWildcard: false,
   },
   {
     id: "wild-lblue-black-1",
@@ -276,7 +276,7 @@ export const cards: Card[] = [
     value: 4,
     color: "light_blue",
     secondaryColor: "black",
-    isWildcard: true,
+    isWildcard: false,
   },
   {
     id: "wild-lblue-brown-1",
@@ -285,7 +285,7 @@ export const cards: Card[] = [
     value: 1,
     color: "light_blue",
     secondaryColor: "brown",
-    isWildcard: true,
+    isWildcard: false,
   },
   {
     id: "wild-pink-orange-1",
@@ -294,7 +294,7 @@ export const cards: Card[] = [
     value: 2,
     color: "pink",
     secondaryColor: "orange",
-    isWildcard: true,
+    isWildcard: false,
   },
   {
     id: "wild-pink-orange-2",
@@ -303,7 +303,7 @@ export const cards: Card[] = [
     value: 2,
     color: "pink",
     secondaryColor: "orange",
-    isWildcard: true,
+    isWildcard: false,
   },
   {
     id: "wild-red-yellow-1",
@@ -312,7 +312,7 @@ export const cards: Card[] = [
     value: 3,
     color: "red",
     secondaryColor: "yellow",
-    isWildcard: true,
+    isWildcard: false,
   },
   {
     id: "wild-red-yellow-2",
@@ -321,7 +321,7 @@ export const cards: Card[] = [
     value: 3,
     color: "red",
     secondaryColor: "yellow",
-    isWildcard: true,
+    isWildcard: false,
   },
   {
     id: "wild-lgreen-black-1",
@@ -330,7 +330,7 @@ export const cards: Card[] = [
     value: 2,
     color: "light_green",
     secondaryColor: "black",
-    isWildcard: true,
+    isWildcard: false,
   },
   {
     id: "wild-multi-1",

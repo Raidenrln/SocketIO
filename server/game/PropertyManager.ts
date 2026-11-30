@@ -1,5 +1,6 @@
 import { Server, Socket } from "socket.io";
 import { room } from "../server";
+import { toPublicRoom } from "../lobby/toPublicRoom";
 
 type ExistPropertyModel = {
   roomId: string;
@@ -30,10 +31,50 @@ export const PropertyManager = (io: Server, socket: Socket) => {
       });
     }
 
-    const targetPlayerHandCard = targetPlayer.hand.find((p) => p.id === data.cardId);
+    const cardIndex = targetPlayer.hand.findIndex((c) => c.id === data.cardId);
+
+    if (!cardIndex) {
+      return callBack({
+        success: false,
+        message: "This card not exist on your hand.",
+      });
+    }
+
     const targetPlayerProperties = targetPlayer.properties.findIndex((p) =>
-      p.some((c) => c.color === targetPlayerHandCard?.color),
+      p.some((c) => c.id === data.cardExistId),
     );
+
+    if (!targetPlayerProperties) {
+      return callBack({
+        success: false,
+        message: "This card not exist on your properties.",
+      });
+    }
+
+    const propertyPrimaryColorFromHand = targetPlayer.hand[cardIndex].color;
+    const propertySecondaryColorFromHand = targetPlayer.hand[cardIndex].secondaryColor;
+    const propertyPrimaryColorFromProperties = targetPlayer.properties.find((p) =>
+      p.some((c) => c.color === propertyPrimaryColorFromHand),
+    );
+    const propertySecondaryColorFromProperties = targetPlayer.properties.find((p) =>
+      p.some((c) => c.secondaryColor === propertySecondaryColorFromHand),
+    );
+
+    if (propertyPrimaryColorFromProperties || propertySecondaryColorFromProperties) {
+      if (propertySecondaryColorFromProperties === undefined || null) {
+        return;
+      } else if (propertyPrimaryColorFromProperties) {
+        targetPlayer.properties[targetPlayerProperties].push(targetPlayer.hand[cardIndex]);
+        targetPlayer.hand.splice(cardIndex, 1);
+      }
+    }
+
     console.log(targetPlayerProperties);
+    io.to(targetPlayer.id).emit("your-hand", targetPlayer.hand);
+    io.to(data.roomId).emit("room-updated", {
+      id: data.roomId,
+      room: toPublicRoom(targetRoom),
+      success: true,
+    });
   });
 };
