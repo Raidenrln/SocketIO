@@ -9,7 +9,7 @@ const ActionCard = ({ card, onClickCard }: ActionCardModel) => {
   if (card.type !== "action") return;
   return (
     <div
-      className={`w-full min-w-32 max-w-32 h-45 bg-white rounded-sm`}
+      className="game-card bg-white rounded-sm text-gray-900"
       onClick={() => onClickCard?.(card.id)}
     >
       <div className="p-2 h-full">

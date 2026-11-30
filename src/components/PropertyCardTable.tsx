@@ -1,36 +1,22 @@
 import { useGame } from "../context/gameContext/useGame";
 import { useSelectedCard } from "../context/selectedCard/useSelectedCard";
 import type { Card } from "../models/cardModel";
-import CardRenderer from "./CardRenderer";
+import PropertyCard from "./CardDesigns/PropertyCard";
 
 interface PropertyCardTable {
   card: Card;
+  onMove?: (cardId: string) => void;
 }
 
-const PropertyCardTable = ({ card }: PropertyCardTable) => {
+const PropertyCardTable = ({ card, onMove }: PropertyCardTable) => {
   const { selectedCard } = useSelectedCard();
-  const { handlePlacingExistProperty } = useGame();
+  const { handlePlacingExistProperty, handleRotateProperty } = useGame();
 
   if (card.type !== "property") return null;
 
   const isSelectedWildcard = selectedCard?.isWildcard === true;
 
-  const isPrimaryColorMatch = card.color === selectedCard?.color;
-
-  const isSecondaryColorMatch = card.color === selectedCard?.secondaryColor;
-
-  const isSelectedSecondaryMatch =
-    card.secondaryColor !== undefined && card.secondaryColor === selectedCard?.color;
-
-  const isSelectedSecondaryColorMatch =
-    card.secondaryColor !== undefined && card.secondaryColor === selectedCard?.secondaryColor;
-
-  const isMatch =
-    isSelectedWildcard ||
-    isPrimaryColorMatch ||
-    isSecondaryColorMatch ||
-    isSelectedSecondaryMatch ||
-    isSelectedSecondaryColorMatch;
+  const isMatch = isSelectedWildcard || card.color === selectedCard?.color;
 
   const canPlace =
     selectedCard !== null &&
@@ -49,7 +35,7 @@ const PropertyCardTable = ({ card }: PropertyCardTable) => {
         handlePlacingExistProperty(card.id, selectedCard.id, "existProperty");
       }}
     >
-      <CardRenderer card={card} />
+      <PropertyCard card={card} onRotate={handleRotateProperty} onMove={onMove} />
     </div>
   );
 };

@@ -1,65 +1,9 @@
 import type { Server, Socket } from "socket.io";
 import { room } from "../server";
 import { toPublicRoom } from "../lobby/toPublicRoom";
-
-type drawCardModel = {
-  playerId: string;
-  roomId: string;
-};
+import { addGameLog } from "./addGameLog";
 
 export const cardManager = (io: Server, socket: Socket) => {
-  socket.on("draw-card", (roomx: drawCardModel, callBack) => {
-    const targetRoom = room.get(roomx.roomId);
-    const targetPlayer = targetRoom?.players.find((p) => p.id === roomx.playerId);
-
-    if (!targetRoom) {
-      return callBack({
-        success: false,
-        message: "Room does not exist",
-      });
-    }
-
-    if (!targetPlayer) {
-      return callBack({
-        success: false,
-        message: "This player doesn't exist",
-      });
-    }
-
-    if (targetRoom.players[targetRoom.currentPlayerIndex].id !== targetPlayer.id) {
-      return callBack({
-        success: false,
-        message: `Its ${targetRoom.players[targetRoom.currentPlayerIndex].name} turn.`,
-      });
-    }
-
-    if (targetPlayer?.hand.length >= 7) {
-      return callBack({
-        success: false,
-        message: "Only up to 7 card on hands is allowed",
-      });
-    }
-
-    for (let i = 0; i < 2; i++) {
-      const card = targetRoom?.deck.pop();
-      if (card) {
-        targetPlayer?.hand.push(card);
-      }
-    }
-    console.log(targetPlayer);
-
-    io.to(targetPlayer!.id).emit("your-hand", targetPlayer!.hand);
-    io.to(roomx.roomId).emit("room-updated", {
-      id: roomx.roomId,
-      room: toPublicRoom(targetRoom),
-      success: true,
-    });
-
-    callBack({
-      success: true,
-    });
-  });
-
   socket.on("place-card", ({ roomId, cardId, playerId, toWhere }, callBack) => {
     const targetRoom = room.get(roomId);
 
@@ -78,6 +22,7 @@ export const cardManager = (io: Server, socket: Socket) => {
         message: "Player does not exist",
       });
     }
+    if (socket.id !== targetPlayer.id) return callBack({ success: false, message: "You can only play cards from your own hand." });
 
     if (targetRoom.players[targetRoom.currentPlayerIndex].id !== targetPlayer.id) {
       return callBack({
@@ -85,6 +30,9 @@ export const cardManager = (io: Server, socket: Socket) => {
         message: `Its ${targetRoom.players[targetRoom.currentPlayerIndex].name} turn.`,
       });
     }
+
+    if (targetRoom.pendingAction) return callBack({ success: false, message: "Resolve the pending action first." });
+    if (targetRoom.playsThisTurn >= 3) return callBack({ success: false, message: "You have played three cards this turn." });
 
     const cardIndex = targetPlayer.hand.findIndex((c) => c.id === cardId);
 
@@ -107,8 +55,10 @@ export const cardManager = (io: Server, socket: Socket) => {
 
       targetPlayer.hand.splice(cardIndex, 1);
       targetPlayer.properties.push([targetPlayerCard]);
+      targetRoom.playsThisTurn += 1;
+      addGameLog(targetRoom, `${targetPlayer.name} placed ${targetPlayerCard.name} as a new property set.`);
     } else if (toWhere === "bank") {
-      if (targetPlayerCard.value === 0) {
+      if (targetPlayerCard.type === "property" || targetPlayerCard.value === 0) {
         return callBack({
           success: false,
           message: "You can't put that card here.",
@@ -117,6 +67,8 @@ export const cardManager = (io: Server, socket: Socket) => {
 
       targetPlayer.hand.splice(cardIndex, 1);
       targetPlayer.bank.push(targetPlayerCard);
+      targetRoom.playsThisTurn += 1;
+      addGameLog(targetRoom, `${targetPlayer.name} banked ${targetPlayerCard.name} (M${targetPlayerCard.value}).`);
     }
 
     io.to(targetPlayer.id).emit("your-hand", targetPlayer.hand);

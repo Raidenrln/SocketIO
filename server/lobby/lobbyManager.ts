@@ -25,8 +25,10 @@ export const lobbyManager = (io: Server, socket: Socket) => {
       status: "waiting",
       deck: [],
       discardPile: [],
+      gameLog: [],
       currentPlayerIndex: 0,
       turn: 0,
+      playsThisTurn: 0,
     };
 
     room.set(roomID, newRoom);

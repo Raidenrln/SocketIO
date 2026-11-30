@@ -7,6 +7,7 @@ import { lobbyManager } from "./lobby/lobbyManager";
 import { cardManager } from "./game/cardManager";
 import { turnManager } from "./game/turnManager";
 import { PropertyManager } from "./game/PropertyManager";
+import { ActionManager } from "./game/ActionManager";
 const httpServer = createServer();
 
 export const io = new Server(httpServer, {
@@ -23,6 +24,7 @@ io.on("connection", (socket) => {
   cardManager(io, socket);
   turnManager(io, socket);
   PropertyManager(io, socket);
+  ActionManager(io, socket);
   // socket.on("start-game", (id, callBack) => {});
 });
 

@@ -14,8 +14,10 @@ export const LobbyProvider = ({ children }: { children: React.ReactNode }) => {
       status: "waiting",
       deck: 0,
       discardPile: [],
+      gameLog: [],
       currentPlayerIndex: 0,
       turn: 0,
+      playsThisTurn: 0,
     },
     success: false,
   });
@@ -57,7 +59,12 @@ export const LobbyProvider = ({ children }: { children: React.ReactNode }) => {
       setLobby((prev) => ({
         ...prev,
         id: payload.id ?? prev.id,
-        room: payload.room,
+        room: {
+          ...payload.room,
+          discardPile: payload.room.discardPile ?? [],
+          gameLog: payload.room.gameLog ?? prev.room.gameLog ?? [],
+          playsThisTurn: payload.room.playsThisTurn ?? 0,
+        },
         success: payload.success,
       }));
     };

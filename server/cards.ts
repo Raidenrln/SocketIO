@@ -759,8 +759,8 @@ export const cards: Card[] = [
     color: "#BCBCB2",
   },
   {
-    id: "Double rent",
-    name: "Hotel",
+    id: "double-rent-1",
+    name: "Double rent",
     type: "action",
     value: 1,
     color: "#BCBCB2",

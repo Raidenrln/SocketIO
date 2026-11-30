@@ -6,6 +6,7 @@ export interface SelectedCardContextModel {
   selectedPropertiesCard: Card | null;
   handleSelectedPropertiesCard: (card: Card | null) => void;
   handleSelectedCard: (card: Card | null) => void;
+  handleReplaceSelectedCard: (card: Card | null) => void;
 }
 
 export const SelectedCardContext = createContext<SelectedCardContextModel | null>(null);

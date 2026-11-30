@@ -9,8 +9,23 @@ export type RoomModel = {
   status: "waiting" | "playing";
   deck: number;
   discardPile: Card[];
+  gameLog: string[];
   currentPlayerIndex: number;
   turn: number;
+  playsThisTurn: number;
+  pendingAction?: {
+    cardId: string;
+    cardName: string;
+    actorId: string;
+    targetIds: string[];
+    currentTargetIndex: number;
+    targetPropertyCardId?: string;
+    actorPropertyCardId?: string;
+    targetSetIndex?: number;
+    rentAmount?: number;
+    responsePlayerId?: string;
+    justSayNoCount?: number;
+  };
 };
 
 export type LobbyResponseModel = {

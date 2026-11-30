@@ -53,3 +53,45 @@
 * {
   font-family: var(--font-primary);
 }
+
+.game-screen {
+  height: 100dvh;
+  overscroll-behavior: none;
+}
+
+.game-card {
+  width: clamp(6.5rem, 7vw, 7.5rem);
+  min-width: clamp(6.5rem, 7vw, 7.5rem);
+  max-width: clamp(6.5rem, 7vw, 7.5rem);
+  height: clamp(9rem, 17vh, 10.5rem);
+  flex: 0 0 auto;
+}
+
+.game-table-lane {
+  height: clamp(10rem, 21vh, 12rem);
+  flex: 0 0 auto;
+}
+
+.game-pile-card {
+  width: 5.25rem;
+  aspect-ratio: 3 / 4;
+}
+
+.opponent-card-back {
+  width: 2.5rem;
+  height: 4rem;
+}
+
+@media (max-height: 760px) {
+  .game-card {
+    height: 8.75rem;
+  }
+
+  .game-table-lane {
+    height: 9.75rem;
+  }
+
+  .game-hand-row {
+    padding-bottom: 2.75rem;
+  }
+}

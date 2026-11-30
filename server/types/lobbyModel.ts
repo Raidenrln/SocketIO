@@ -9,8 +9,25 @@ export interface PrivateRoom {
   status: "waiting" | "playing" | "finished";
   deck: Card[];
   discardPile: Card[];
+  gameLog: string[];
   currentPlayerIndex: number;
   turn: number;
+  playsThisTurn: number;
+  pendingAction?: PendingAction;
+}
+
+export interface PendingAction {
+  cardId: string;
+  cardName: string;
+  actorId: string;
+  targetIds: string[];
+  currentTargetIndex: number;
+  targetPropertyCardId?: string;
+  actorPropertyCardId?: string;
+  targetSetIndex?: number;
+  rentAmount?: number;
+  responsePlayerId?: string;
+  justSayNoCount?: number;
 }
 
 export interface PublicRoom {
@@ -21,6 +38,9 @@ export interface PublicRoom {
   status: "waiting" | "playing" | "finished";
   deck: number;
   discardPile: Card[];
+  gameLog: string[];
   currentPlayerIndex: number;
   turn: number;
+  playsThisTurn: number;
+  pendingAction?: PendingAction;
 }

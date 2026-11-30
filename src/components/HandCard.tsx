@@ -1,12 +1,15 @@
 import { useSelectedCard } from "../context/selectedCard/useSelectedCard";
 import type { Card } from "../models/cardModel";
 import CardRenderer from "./CardRenderer";
+import PropertyCard from "./CardDesigns/PropertyCard";
+import { useGame } from "../context/gameContext/useGame";
 
 interface HandCardModel {
   card: Card;
 }
 const HandCard = ({ card }: HandCardModel) => {
   const { selectedCard, handleSelectedCard } = useSelectedCard();
+  const { handleRotateHandProperty } = useGame();
 
   return (
     <div
@@ -17,7 +20,9 @@ const HandCard = ({ card }: HandCardModel) => {
           : "hover:-translate-y-1 relative"
       }`}
     >
-      <CardRenderer card={card} />
+      {card.type === "property" ? (
+        <PropertyCard card={card} onRotate={handleRotateHandProperty} />
+      ) : <CardRenderer card={card} />}
     </div>
   );
 };

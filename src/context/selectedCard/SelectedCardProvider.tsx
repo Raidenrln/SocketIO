@@ -19,6 +19,7 @@ export const SelectedCardProvider = ({ children }: { children: React.ReactNode }
         selectedCard,
         selectedPropertiesCard,
         handleSelectedCard,
+        handleReplaceSelectedCard: setSelectedCard,
         handleSelectedPropertiesCard,
       }}
     >

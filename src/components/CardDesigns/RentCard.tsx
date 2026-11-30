@@ -42,7 +42,7 @@ const RentCart = ({ card, onClickCard }: RentCardModel) => {
         };
   return (
     <div
-      className="w-full min-w-32 max-w-32 h-45 bg-white rounded-sm cursor-pointer"
+      className="game-card bg-white rounded-sm cursor-pointer text-gray-900"
       onClick={() => onClickCard?.(card.id)}
     >
       <div className="p-2 h-full">

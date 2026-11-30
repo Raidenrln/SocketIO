@@ -2,6 +2,8 @@ import type { Server, Socket } from "socket.io";
 import { room } from "../server";
 import { shuffleDeck } from "../utils/shuffler";
 import { toPublicRoom } from "../lobby/toPublicRoom";
+import { drawCards } from "./drawCards";
+import { addGameLog } from "./addGameLog";
 
 const INITIAL_HAND_SIZE = 5;
 
@@ -39,6 +41,14 @@ export const gameManager = (io: Server, socket: Socket) => {
     targetRoom.status = "playing";
     targetRoom.currentPlayerIndex = 0;
     targetRoom.turn = 1;
+    targetRoom.playsThisTurn = 0;
+    targetRoom.gameLog = [];
+    addGameLog(targetRoom, `Game started with ${targetRoom.players.length} players.`);
+    drawCards(targetRoom, targetRoom.players[targetRoom.currentPlayerIndex], 2);
+    io.to(targetRoom.players[targetRoom.currentPlayerIndex].id).emit(
+      "your-hand",
+      targetRoom.players[targetRoom.currentPlayerIndex].hand,
+    );
 
     const publicRoom = toPublicRoom(targetRoom);
 
